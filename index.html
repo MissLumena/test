@@ -1,0 +1,753 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Genshin Character Comparison</title>
+  <style>
+    :root {
+      --bg: #0d1231;
+      --panel: rgba(15, 22, 59, 0.64);
+      --panel-soft: #1a214f;
+      --line: rgba(151, 172, 255, 0.22);
+      --line-soft: rgba(138, 155, 226, 0.18);
+      --text: #ecefff;
+      --muted: #98a3cb;
+      --gold: #d9b25f;
+      --gold-soft: #f2d9a1;
+      --danger: #ffb7b7;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Segoe UI", Inter, Arial, sans-serif;
+      color: var(--text);
+      background:
+        linear-gradient(180deg, rgba(8, 13, 38, 0.78), rgba(10, 15, 41, 0.85)),
+        url("./assets/bg-mondstadt.png") center / cover no-repeat fixed;
+      padding: 32px 18px 24px;
+    }
+
+    .app {
+      width: min(1010px, 100%);
+      margin: 0 auto;
+    }
+
+    .hero {
+      text-align: center;
+      margin-bottom: 28px;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 5px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(211, 175, 96, 0.35);
+      background: rgba(40, 37, 56, 0.48);
+      color: #d8c08b;
+      font-size: 10px;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      margin-bottom: 14px;
+    }
+
+    .hero h1 {
+      margin: 0;
+      font-family: "Times New Roman", Georgia, serif;
+      font-size: clamp(2rem, 4.3vw, 3rem);
+      font-weight: 500;
+      line-height: 1.1;
+    }
+
+    .hero h1 span { color: var(--gold); }
+
+    .hero p {
+      margin: 12px auto 0;
+      color: var(--muted);
+      max-width: 600px;
+      line-height: 1.5;
+      font-size: 15px;
+    }
+
+    .cards {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+
+    .card {
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: var(--panel);
+      backdrop-filter: blur(6px);
+      box-shadow: inset 0 0 0 1px rgba(95, 113, 181, 0.1);
+      padding: 14px;
+    }
+
+    .card-title {
+      color: #b8c2e6;
+      text-transform: uppercase;
+      font-size: 11px;
+      letter-spacing: 0.2em;
+      margin-bottom: 10px;
+    }
+
+    select {
+      width: 100%;
+      border-radius: 10px;
+      border: 1px solid var(--line-soft);
+      background: #171f47;
+      color: var(--text);
+      padding: 11px 12px;
+      font-size: 14px;
+      outline: none;
+    }
+
+    .profile {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      margin-top: 12px;
+      min-height: 74px;
+      border-top: 1px solid rgba(131, 151, 225, 0.08);
+      border-bottom: 1px solid rgba(131, 151, 225, 0.08);
+      padding: 11px 0;
+    }
+
+    .icon {
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      border: 1px solid rgba(217, 178, 95, 0.45);
+      background: #1d275d;
+      color: #d9bf8a;
+      display: grid;
+      place-items: center;
+      font-size: 12px;
+      font-weight: 700;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .icon img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .name {
+      font-size: 14px;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    .meta {
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.35;
+    }
+
+    .const-head {
+      margin-top: 12px;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .const-head span:first-child {
+      color: #b8c2e6;
+      text-transform: uppercase;
+      font-size: 11px;
+      letter-spacing: 0.2em;
+    }
+
+    .const-current {
+      color: #d8b86f;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: lowercase;
+    }
+
+    .constellation-pills {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 6px;
+    }
+
+    .const-pill {
+      border: 1px solid var(--line-soft);
+      background: #161e49;
+      color: #8994be;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 8px 0;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .const-pill.active {
+      border-color: rgba(217, 178, 95, 0.75);
+      background: linear-gradient(180deg, #6f5a2d, #5d4c25);
+      color: #f0ddad;
+    }
+
+    .constellation {
+      margin-top: 10px;
+      min-height: 38px;
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.4;
+      white-space: pre-wrap;
+    }
+
+    .compare-wrap {
+      display: flex;
+      justify-content: center;
+      margin: 4px 0 16px;
+    }
+
+    .compare-btn {
+      min-width: 118px;
+      border-radius: 10px;
+      border: 1px solid rgba(222, 188, 110, 0.95);
+      padding: 11px 18px;
+      font-size: 15px;
+      font-weight: 700;
+      color: #35290f;
+      background: linear-gradient(180deg, #f0ca72, #d8ab4a);
+      cursor: pointer;
+    }
+
+    .compare-btn:disabled {
+      opacity: 0.7;
+      cursor: wait;
+    }
+
+    .result {
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: var(--panel);
+      padding: 14px;
+      min-height: 110px;
+    }
+
+    .result h2 {
+      margin: 0 0 8px;
+      font-size: 16px;
+      color: var(--gold-soft);
+    }
+
+    .error { color: var(--danger); }
+
+    .loading-inline {
+      display: inline-flex;
+      gap: 8px;
+      align-items: center;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .spinner {
+      width: 14px;
+      height: 14px;
+      border: 2px solid rgba(242, 217, 161, 0.25);
+      border-top-color: var(--gold-soft);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    @media (max-width: 800px) {
+      .cards { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <section class="hero">
+      <div class="badge">Teyvat Compendium</div>
+      <h1>Genshin Character <span>Comparison</span></h1>
+      <p>
+        Pick any two travelers from across Teyvat and beyond. We compare their base attributes
+        and help you decide who to invest in.
+      </p>
+    </section>
+
+    <section class="cards">
+      <article class="card">
+        <div class="card-title">Character 1</div>
+        <select id="char1"></select>
+        <div id="profile1" class="profile"></div>
+
+        <div class="const-head">
+          <span>Constellation</span>
+          <span id="constellationCurrent1" class="const-current">c0 - base</span>
+        </div>
+        <div id="constellationPills1" class="constellation-pills"></div>
+        <div id="constellationText1" class="constellation"></div>
+      </article>
+
+      <article class="card">
+        <div class="card-title">Character 2</div>
+        <select id="char2"></select>
+        <div id="profile2" class="profile"></div>
+
+        <div class="const-head">
+          <span>Constellation</span>
+          <span id="constellationCurrent2" class="const-current">c0 - base</span>
+        </div>
+        <div id="constellationPills2" class="constellation-pills"></div>
+        <div id="constellationText2" class="constellation"></div>
+      </article>
+    </section>
+
+    <div class="compare-wrap">
+      <button id="compareMain" type="button" class="compare-btn">Compare</button>
+    </div>
+
+    <section id="result" class="result">
+      <h2>Comparison</h2>
+      <p class="meta">Select two characters and click Compare.</p>
+    </section>
+  </main>
+
+  <script>
+    const rawCharacters = [
+      "Aino", "Albedo", "Alhaitham", "Aloy", "Amber", "Arataki Itto", "Arlecchino", "Baizhu",
+      "Barbara", "Beidou", "Bennett", "Candace", "Charlotte", "Chasca", "Chevreuse", "Chiori",
+      "Chongyun", "Citlali", "Clorinde", "Collei", "Columbina", "Cyno", "Dahlia", "Dehya",
+      "Diluc", "Diona", "Dori", "Durin", "Emilie", "Escoffier", "Eula", "Faruzan", "Fischl",
+      "Flins", "Freminet", "Furina", "Gaming", "Ganyu", "Gorou", "Hu Tao", "Iansan", "Ifa",
+      "Illuga", "Ineffa", "Jahoda", "Jean", "Kachina", "Kaedehara Kazuha", "Kaeya",
+      "Kamisato Ayaka", "Kamisato Ayato", "Kaveh", "Keqing", "Kinich", "Kirara", "Klee",
+      "Kujou Sara", "Kuki Shinobu", "Lan Yan", "Lauma", "Layla", "Linnea", "Lisa", "Lynette",
+      "Lyney", "Mavuika", "Mika", "Mona", "Mualani", "Nahida", "Navia", "Nefer", "Neuvillette",
+      "Nilou", "Ningguang", "Noelle", "Ororon", "Qiqi", "Raiden Shogun", "Razor", "Rosaria",
+      "Sangonomiya Kokomi", "Sayu", "Sethos", "Shenhe", "Shikanoin Heizou", "Sigewinne", "Skirk",
+      "Sucrose", "Tartaglia", "Thoma", "Tighnari", "Traveler", "Varesa", "Varka", "Venti",
+      "Wanderer", "Wonderland Manekin", "Wriothesley", "Xiangling", "Xianyun", "Xiao", "Xilonen",
+      "Xingqiu", "Xinyan", "Yae Miko", "Yanfei", "Yaoyao", "Yelan", "Yoimiya", "Yumemizuki Mizuki",
+      "Yun Jin", "Zhongli", "Zibai"
+    ];
+
+    const CHARACTERS = rawCharacters.map((name) => ({
+      name,
+      iconLabel: `${name} Icon`,
+      rarity: null,
+      element: null,
+      weapon: null,
+      baseStats: null,
+      constellations: []
+    }));
+
+    const byName = new Map(CHARACTERS.map((c) => [c.name, c]));
+    const detailsCache = new Map();
+    const iconUrlCache = new Map();
+    const iconCandidatesCache = new Map();
+    let isComparing = false;
+    const selectedConstellationLevel = { 1: 0, 2: 0 };
+
+    const dom = {
+      char1: document.getElementById("char1"),
+      char2: document.getElementById("char2"),
+      compareMain: document.getElementById("compareMain"),
+      profile1: document.getElementById("profile1"),
+      profile2: document.getElementById("profile2"),
+      constellationPills1: document.getElementById("constellationPills1"),
+      constellationPills2: document.getElementById("constellationPills2"),
+      constellationCurrent1: document.getElementById("constellationCurrent1"),
+      constellationCurrent2: document.getElementById("constellationCurrent2"),
+      constellationText1: document.getElementById("constellationText1"),
+      constellationText2: document.getElementById("constellationText2"),
+      result: document.getElementById("result")
+    };
+
+    function initials(name) {
+      return name.split(" ").map((p) => p[0]).slice(0, 2).join("").toUpperCase();
+    }
+
+    function createOption(value, label) {
+      const option = document.createElement("option");
+      option.value = value;
+      option.textContent = label;
+      return option;
+    }
+
+    function fillCharacterSelect(select, placeholder) {
+      select.innerHTML = "";
+      select.appendChild(createOption("", placeholder));
+      CHARACTERS.forEach((c) => select.appendChild(createOption(c.name, c.name)));
+      select.value = "";
+    }
+
+    function normalizeQueryName(name) {
+      return name.toLowerCase();
+    }
+
+    function mapConstellations(raw) {
+      const out = [];
+      for (let i = 1; i <= 6; i += 1) {
+        const key = `c${i}`;
+        if (!raw || !raw[key]) continue;
+        out.push({
+          name: raw[key].name || `Constellation ${i}`,
+          description: raw[key].description || "Constellation description unavailable."
+        });
+      }
+      return out;
+    }
+
+    function mapBaseStats(rawStats) {
+      if (!rawStats || !rawStats["1"]) return null;
+      const lvl1 = rawStats["1"];
+      if (typeof lvl1.hp !== "number" || typeof lvl1.attack !== "number" || typeof lvl1.defense !== "number") {
+        return null;
+      }
+      return {
+        hp: lvl1.hp,
+        attack: lvl1.attack,
+        defense: lvl1.defense
+      };
+    }
+
+    async function loadCharacterDetails(character) {
+      if (!character) return null;
+      if (detailsCache.has(character.name)) {
+        const cached = detailsCache.get(character.name);
+        character.rarity = cached.rarity ?? null;
+        character.element = cached.elementText ?? null;
+        character.weapon = cached.weaponText ?? null;
+        character.baseStats = cached.baseStats ?? null;
+        character.constellations = cached.constellations ?? [];
+        return cached;
+      }
+
+      const q = encodeURIComponent(normalizeQueryName(character.name));
+      try {
+        const [charResp, statsResp, constResp] = await Promise.all([
+          fetch(`https://genshin-db-api.vercel.app/api/v5/characters?query=${q}`),
+          fetch(`https://genshin-db-api.vercel.app/api/v5/stats?folder=characters&query=${q}`),
+          fetch(`https://genshin-db-api.vercel.app/api/v5/constellations?query=${q}`)
+        ]);
+
+        if (!charResp.ok || !statsResp.ok || !constResp.ok) {
+          throw new Error("API request failed.");
+        }
+
+        const [charData, statsData, constData] = await Promise.all([
+          charResp.json(),
+          statsResp.json(),
+          constResp.json()
+        ]);
+
+        const merged = {
+          rarity: charData?.rarity ?? null,
+          elementText: charData?.elementText ?? null,
+          weaponText: charData?.weaponText ?? null,
+          images: charData?.images ?? {},
+          baseStats: mapBaseStats(statsData),
+          constellations: mapConstellations(constData)
+        };
+
+        detailsCache.set(character.name, merged);
+        character.rarity = merged.rarity;
+        character.element = merged.elementText;
+        character.weapon = merged.weaponText;
+        character.baseStats = merged.baseStats;
+        character.constellations = merged.constellations;
+        return merged;
+      } catch {
+        const fallback = {
+          rarity: null,
+          elementText: null,
+          weaponText: null,
+          images: {},
+          baseStats: null,
+          constellations: []
+        };
+        detailsCache.set(character.name, fallback);
+        character.rarity = null;
+        character.element = null;
+        character.weapon = null;
+        character.baseStats = null;
+        character.constellations = [];
+        return fallback;
+      }
+    }
+
+    function toWikiFileName(name) {
+      return name.replaceAll(" ", "_");
+    }
+
+    function characterSlug(name) {
+      return name
+        .toLowerCase()
+        .replaceAll("'", "")
+        .replaceAll(".", "")
+        .replaceAll(" ", "-");
+    }
+
+    function dedupe(values) {
+      const filtered = values.filter(Boolean);
+      return [...new Set(filtered)];
+    }
+
+    function buildIconCandidates(name) {
+      const details = detailsCache.get(name);
+      const filenameIcon = details?.images?.filename_icon || null;
+      const directFromApi = [
+        details?.images?.mihoyo_icon,
+        details?.images?.hoyowiki_icon,
+        details?.images?.icon
+      ];
+
+      const filenameBased = filenameIcon
+        ? `https://upload-os-bbs.mihoyo.com/game_record/genshin/character_icon/${filenameIcon}.png`
+        : null;
+
+      const wikiFile = toWikiFileName(name);
+      const wikiCandidates = [
+        `https://static.wikia.nocookie.net/gensin-impact/images/${wikiFile}_Icon.png`,
+        `https://static.wikia.nocookie.net/gensin-impact/images/thumb/${wikiFile}_Icon.png/256px-${wikiFile}_Icon.png`
+      ];
+
+      const jmpCandidates = [
+        `https://genshin.jmp.blue/characters/${characterSlug(name)}/icon`,
+        `https://genshin.jmp.blue/characters/${name.toLowerCase().replaceAll(" ", "")}/icon`
+      ];
+
+      return dedupe([...directFromApi, filenameBased, ...wikiCandidates, ...jmpCandidates]);
+    }
+
+    async function resolveIconCandidates(name) {
+      if (iconCandidatesCache.has(name)) return iconCandidatesCache.get(name);
+      const candidates = buildIconCandidates(name);
+      iconCandidatesCache.set(name, candidates);
+      if (!iconUrlCache.has(name)) {
+        iconUrlCache.set(name, candidates[0] || null);
+      }
+      return candidates;
+    }
+
+    async function renderProfile(target, character) {
+      if (!character) {
+        target.innerHTML = "";
+        return;
+      }
+      const meta = [character.rarity ? `${character.rarity}★` : null, character.element, character.weapon]
+        .filter(Boolean)
+        .join(" | ");
+
+      target.innerHTML = `
+        <div class="icon" aria-label="${character.iconLabel}">${initials(character.name)}</div>
+        <div>
+          <div class="name">${character.name}</div>
+          <div class="meta">${meta || "Character info unavailable."}</div>
+        </div>
+      `;
+
+      const iconWrap = target.querySelector(".icon");
+      const candidates = await resolveIconCandidates(character.name);
+      if (!candidates.length) return;
+
+      let iconIndex = 0;
+      const img = document.createElement("img");
+      img.alt = character.iconLabel;
+      img.referrerPolicy = "no-referrer";
+
+      img.onload = () => {
+        iconWrap.textContent = "";
+        iconWrap.appendChild(img);
+      };
+      img.onerror = () => {
+        iconIndex += 1;
+        if (iconIndex >= candidates.length) {
+          iconWrap.textContent = initials(character.name);
+          return;
+        }
+        img.src = candidates[iconIndex];
+      };
+
+      img.src = candidates[iconIndex];
+    }
+
+    function setupConstellationPills(side) {
+      const container = side === 1 ? dom.constellationPills1 : dom.constellationPills2;
+      container.innerHTML = "";
+      for (let i = 0; i <= 6; i += 1) {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "const-pill";
+        button.textContent = `C${i}`;
+        button.dataset.level = String(i);
+        button.addEventListener("click", () => setConstellationLevel(side, i));
+        container.appendChild(button);
+      }
+      setConstellationLevel(side, 0);
+    }
+
+    function setConstellationLevel(side, level) {
+      selectedConstellationLevel[side] = level;
+      const container = side === 1 ? dom.constellationPills1 : dom.constellationPills2;
+      const current = side === 1 ? dom.constellationCurrent1 : dom.constellationCurrent2;
+      Array.from(container.children).forEach((node) => {
+        const isActive = Number(node.dataset.level) === level;
+        node.classList.toggle("active", isActive);
+      });
+      current.textContent = level === 0 ? "c0 - base" : `c${level} - selected`;
+      refreshConstellationText(side);
+    }
+
+    function refreshConstellationText(side) {
+      const character = side === 1 ? byName.get(dom.char1.value) : byName.get(dom.char2.value);
+      const textTarget = side === 1 ? dom.constellationText1 : dom.constellationText2;
+      const lvl = selectedConstellationLevel[side];
+
+      if (!character) {
+        textTarget.textContent = "";
+        return;
+      }
+      if (lvl === 0) {
+        textTarget.textContent = "Base state selected.";
+        return;
+      }
+      if (!character.constellations.length) {
+        textTarget.textContent = "Constellation description unavailable.";
+        return;
+      }
+      const c = character.constellations[lvl - 1];
+      textTarget.textContent = c ? c.description : "Constellation description unavailable.";
+    }
+
+    function setCardLoading(side, isLoading) {
+      const profile = side === 1 ? dom.profile1 : dom.profile2;
+      if (!isLoading) return;
+      profile.innerHTML = `
+        <div class="loading-inline">
+          <span class="spinner" aria-hidden="true"></span>
+          <span>Loading character...</span>
+        </div>
+      `;
+      if (side === 1) dom.constellationText1.textContent = "Loading constellation data...";
+      if (side === 2) dom.constellationText2.textContent = "Loading constellation data...";
+    }
+
+    function setCompareButtonsDisabled(disabled) {
+      dom.compareMain.disabled = disabled;
+      dom.compareMain.textContent = disabled ? "Comparing..." : "Compare";
+    }
+
+    async function syncSide(side) {
+      const charSelect = side === 1 ? dom.char1 : dom.char2;
+      const profile = side === 1 ? dom.profile1 : dom.profile2;
+      const character = byName.get(charSelect.value);
+
+      if (!character) {
+        renderProfile(profile, null);
+        refreshConstellationText(side);
+        return;
+      }
+
+      setCardLoading(side, true);
+      await loadCharacterDetails(character);
+      await renderProfile(profile, character);
+      refreshConstellationText(side);
+    }
+
+    async function compareCharacters() {
+      if (isComparing) return;
+      const c1 = byName.get(dom.char1.value);
+      const c2 = byName.get(dom.char2.value);
+
+      if (!c1 || !c2) {
+        dom.result.innerHTML = `
+          <h2>Comparison</h2>
+          <p class="error">Please select both characters.</p>
+        `;
+        return;
+      }
+
+      isComparing = true;
+      setCompareButtonsDisabled(true);
+      dom.result.innerHTML = `
+        <h2>Comparison</h2>
+        <p class="meta">Loading character data...</p>
+      `;
+
+      try {
+        setCardLoading(1, true);
+        setCardLoading(2, true);
+        await Promise.all([loadCharacterDetails(c1), loadCharacterDetails(c2)]);
+        await Promise.all([renderProfile(dom.profile1, c1), renderProfile(dom.profile2, c2)]);
+        refreshConstellationText(1);
+        refreshConstellationText(2);
+
+        const s1 = c1.baseStats;
+        const s2 = c2.baseStats;
+        if (!s1 || !s2) {
+          dom.result.innerHTML = `
+            <h2>Comparison</h2>
+            <p class="error">Not enough information for comparison. Please specify character stats.</p>
+          `;
+          return;
+        }
+
+        const lines = [];
+        let score1 = 0;
+        let score2 = 0;
+        const rows = [
+          { key: "hp", label: "HP" },
+          { key: "attack", label: "ATK" },
+          { key: "defense", label: "DEF" }
+        ];
+
+        rows.forEach((row) => {
+          if (s1[row.key] > s2[row.key]) {
+            score1 += 1;
+            lines.push(`${c1.name} is stronger in ${row.label}`);
+          } else if (s2[row.key] > s1[row.key]) {
+            score2 += 1;
+            lines.push(`${c2.name} is stronger in ${row.label}`);
+          } else {
+            lines.push(`${row.label} is equal`);
+          }
+        });
+
+        let recommendation = "Both are evenly matched in base attributes.";
+        if (score1 > score2) {
+          recommendation = `Recommended: ${c1.name}. Reason: stronger in more base attributes (${score1} vs ${score2}).`;
+        } else if (score2 > score1) {
+          recommendation = `Recommended: ${c2.name}. Reason: stronger in more base attributes (${score2} vs ${score1}).`;
+        }
+
+        dom.result.innerHTML = `
+          <h2>Comparison</h2>
+          <p>${lines.join("; ")}.</p>
+          <p><strong>${recommendation}</strong></p>
+        `;
+      } finally {
+        isComparing = false;
+        setCompareButtonsDisabled(false);
+      }
+    }
+
+    fillCharacterSelect(dom.char1, "Select Character 1");
+    fillCharacterSelect(dom.char2, "Select Character 2");
+    setupConstellationPills(1);
+    setupConstellationPills(2);
+    refreshConstellationText(1);
+    refreshConstellationText(2);
+
+    dom.char1.addEventListener("change", () => { void syncSide(1); });
+    dom.char2.addEventListener("change", () => { void syncSide(2); });
+    dom.compareMain.addEventListener("click", () => { void compareCharacters(); });
+  </script>
+</body>
+</html>
